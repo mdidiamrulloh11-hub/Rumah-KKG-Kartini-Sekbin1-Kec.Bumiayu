@@ -133,9 +133,6 @@
     .karya-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .label-input { font-size: 12px; font-weight: bold; color: #475569; margin: 8px 0 2px 0; display: block; }
 
-    #wadah-kamera { text-align: center; margin: 10px 0; background: #0f172a; padding: 10px; border-radius: 12px; }
-    video { width: 100%; max-height: 280px; border-radius: 8px; transform: scaleX(-1); object-fit: cover; }
-
     @media print {
       body * { visibility: hidden; }
       #area-cetak-laporan, #area-cetak-laporan * { visibility: visible; }
@@ -217,7 +214,7 @@
       <div class="menu-icon">🛡️</div>
       <div>
         <div class="menu-title">Panel Kontrol Super Admin</div>
-        <div class="menu-desc">Atur lokasi KKG, lihat selfie, cetak laporan & kelola akun</div>
+        <div class="menu-desc">Atur lokasi KKG, cetak laporan & kelola akun</div>
       </div>
     </div>
 
@@ -228,7 +225,7 @@
       <div class="menu-icon">👆</div>
       <div>
         <div class="menu-title">Presensi Kehadiran KKG</div>
-        <div class="menu-desc">Verifikasi Sidik Jari HP, Selfie & Lokasi GPS</div>
+        <div class="menu-desc">Verifikasi Sidik Jari HP & Lokasi GPS</div>
       </div>
     </div>
 
@@ -381,20 +378,16 @@
         <option value="Lainnya">📁 Karya Inovatif Lainnya</option>
       </select>
       <textarea id="karya-deskripsi" rows="2" placeholder="Deskripsi singkat tentang karya Anda..."></textarea>
-      
-      <div style="font-size:12px; font-weight:bold; color:#475569; margin-top:6px;">Pilih salah satu cara lampiran:</div>
-      <input type="text" id="karya-link" placeholder="Tempel Link Google Drive / YouTube / Canva (Opsional)">
-      <div style="font-size:11px; color:#64748b; text-align:center;">— ATAU unggah file langsung dari HP/Laptop —</div>
-      <input type="file" id="karya-file" style="background:#f8fafc; font-size:12px;">
+      <input type="text" id="karya-link" placeholder="Tempel Link Google Drive / YouTube / Canva">
 
       <button id="btn-kirim-karya" style="background:#7c3aed;" onclick="prosesKirimKarya()">🚀 Terbitkan Karya</button>
       <div id="pesan-karya" class="info"></div>
     </div>
   </div>
 
-  <!-- 6. SUB-HALAMAN: PRESENSI SIDIK JARI + SELFIE + GPS -->
+  <!-- 6. SUB-HALAMAN: PRESENSI SIDIK JARI + GPS -->
   <div id="halaman-presensi" class="box hidden">
-    <button class="btn-kembali" onclick="tutupKamera(); bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
+    <button class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#047857;">👆 Presensi Kehadiran KKG</h3>
     <div id="loading-presensi" style="font-size:13px; color:#2563eb; text-align:center;">Memuat info lokasi KKG...</div>
 
@@ -406,19 +399,8 @@
       </div>
 
       <button id="btn-mulai-fingerprint" style="background:#059669; font-size:14px; padding:14px;" onclick="mulaiVerifikasiSidikJari()">
-        👆 1. Scan Sidik Jari & Buka Kamera
+        👆 Scan Sidik Jari & Kirim Kehadiran
       </button>
-
-      <div id="wadah-kamera" class="hidden">
-        <div style="color:#a7f3d0; font-size:12px; margin-bottom:6px; font-weight:bold;">
-          ✅ Sidik Jari Terverifikasi! Silakan Selfie di Lokasi KKG:
-        </div>
-        <video id="video-selfie" autoplay playsinline></video>
-        <canvas id="kanvas-selfie" class="hidden"></canvas>
-        <button id="btn-kirim-selfie" style="background:#2563eb; margin-top:8px;" onclick="ambilFotoDanKirimAbsen()">
-          📸 2. Ambil Foto & Kirim Kehadiran
-        </button>
-      </div>
 
       <div id="pesan-presensi" class="info" style="font-weight:bold;"></div>
 
@@ -472,7 +454,6 @@
   </div>
 
   <script>
-    let streamKamera = null;
     let statusVerifikasiSidikJari = '';
 
     function isSuperAdminUser(nama, role) {
@@ -694,7 +675,6 @@
       const kategori = document.getElementById('karya-kategori').value;
       const deskripsi = document.getElementById('karya-deskripsi').value;
       const linkManual = document.getElementById('karya-link').value;
-      const fileInput = document.getElementById('karya-file');
       const pesan = document.getElementById('pesan-karya');
       const btn = document.getElementById('btn-kirim-karya');
 
@@ -704,58 +684,34 @@
 
       btn.disabled = true;
       pesan.style.color = '#2563eb';
-      pesan.innerText = 'Sedang mengunggah karya...';
+      pesan.innerText = 'Sedang menerbitkan karya...';
 
-      if (fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        if (file.size > 10 * 1024 * 1024) {
-          btn.disabled = false;
-          pesan.style.color = '#dc2626';
-          pesan.innerText = 'Ukuran file maksimal 10 MB! Untuk file besar, unggah ke Google Drive lalu tempel link-nya.';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = async function(e) {
-          const res = await panggilAPI('simpanKaryaKKG', {
-            nama, jabatan, instansi, judul, kategori, deskripsi, linkManual,
-            fileBase64: e.target.result, fileName: file.name, mimeType: file.type
-          });
-          selesaiUnggahKarya(res);
-        };
-        reader.readAsDataURL(file);
+      const res = await panggilAPI('simpanKaryaKKG', {
+        nama, jabatan, instansi, judul, kategori, deskripsi, linkManual,
+        fileBase64: '', fileName: '', mimeType: ''
+      });
+
+      btn.disabled = false;
+      if (res.status === 'success') {
+        alert(res.message);
+        document.getElementById('karya-judul').value = '';
+        document.getElementById('karya-deskripsi').value = '';
+        document.getElementById('karya-link').value = '';
+        pesan.innerText = '';
+        gantiTabKarya('lihat');
       } else {
-        const res = await panggilAPI('simpanKaryaKKG', {
-          nama, jabatan, instansi, judul, kategori, deskripsi, linkManual,
-          fileBase64: '', fileName: '', mimeType: ''
-        });
-        selesaiUnggahKarya(res);
-      }
-
-      function selesaiUnggahKarya(res) {
-        btn.disabled = false;
-        if (res.status === 'success') {
-          alert(res.message);
-          document.getElementById('karya-judul').value = '';
-          document.getElementById('karya-deskripsi').value = '';
-          document.getElementById('karya-link').value = '';
-          fileInput.value = '';
-          pesan.innerText = '';
-          gantiTabKarya('lihat');
-        } else {
-          pesan.style.color = '#dc2626';
-          pesan.innerText = res.message;
-        }
+        pesan.style.color = '#dc2626';
+        pesan.innerText = res.message;
       }
     }
 
     // =========================================================================
-    // LOGIKA PRESENSI: SIDIK JARI + SELFIE + GPS
+    // LOGIKA PRESENSI: SIDIK JARI + GPS (TANPA KAMERA SELFIE)
     // =========================================================================
     async function bukaHalamanPresensi() {
       bukaHalaman('halaman-presensi');
       document.getElementById('loading-presensi').classList.remove('hidden');
       document.getElementById('konten-presensi').classList.add('hidden');
-      document.getElementById('wadah-kamera').classList.add('hidden');
       document.getElementById('pesan-presensi').innerText = '';
 
       const res = await panggilAPI('ambilInfoPresensi');
@@ -782,8 +738,7 @@
               <span style="font-size:10px; color:#059669;">✅ ${h.verifikasi}</span>
             </div>
             <div style="text-align:right; font-size:11px;">
-              ${h.jam} WIB<br>
-              ${h.fotoUrl && h.fotoUrl !== '-' ? `<a href="${h.fotoUrl}" target="_blank" style="color:#2563eb;">Lihat Foto</a>` : ''}
+              ${h.jam} WIB
             </div>
           </div>
         `).join('');
@@ -792,6 +747,8 @@
 
     async function mulaiVerifikasiSidikJari() {
       const pesan = document.getElementById('pesan-presensi');
+      const btn = document.getElementById('btn-mulai-fingerprint');
+      btn.disabled = true;
       pesan.style.color = '#2563eb';
       pesan.innerText = '👆 Silakan tempelkan jari Anda pada sensor sidik jari HP...';
 
@@ -816,81 +773,42 @@
         } else {
           statusVerifikasiSidikJari = 'Perangkat Terverifikasi';
         }
-        pesan.innerText = '';
-        bukaKameraSelfie();
+
+        pesan.innerText = '📡 Mengunci titik GPS & mengirim kehadiran...';
+
+        navigator.geolocation.getCurrentPosition(
+          async function(pos) {
+            const res = await panggilAPI('kirimPresensiLengkap', {
+              nama: localStorage.getItem('sesi_rumah_kartini'),
+              jabatan: localStorage.getItem('role_rumah_kartini') || 'Guru',
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              verifikasi: statusVerifikasiSidikJari,
+              fotoBase64: ''
+            });
+
+            btn.disabled = false;
+            if (res.status === 'success') {
+              pesan.style.color = '#059669';
+              pesan.innerText = '✅ ' + res.message;
+              bukaHalamanPresensi();
+            } else {
+              pesan.style.color = '#dc2626';
+              pesan.innerText = '❌ ' + res.message;
+            }
+          },
+          function() {
+            btn.disabled = false;
+            pesan.style.color = '#dc2626';
+            pesan.innerText = '❌ Gagal membaca lokasi GPS HP! Pastikan GPS aktif.';
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
       } catch (err) {
+        btn.disabled = false;
         pesan.style.color = '#dc2626';
         pesan.innerText = '❌ Verifikasi sidik jari dibatalkan atau gagal.';
       }
-    }
-
-    async function bukaKameraSelfie() {
-      const pesan = document.getElementById('pesan-presensi');
-      try {
-        streamKamera = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } },
-          audio: false
-        });
-        document.getElementById('video-selfie').srcObject = streamKamera;
-        document.getElementById('wadah-kamera').classList.remove('hidden');
-      } catch (err) {
-        pesan.style.color = '#dc2626';
-        pesan.innerText = '❌ Gagal membuka kamera depan! Pastikan izin Kamera di Chrome diizinkan.';
-      }
-    }
-
-    function tutupKamera() {
-      if (streamKamera) {
-        streamKamera.getTracks().forEach(track => track.stop());
-        streamKamera = null;
-      }
-    }
-
-    function ambilFotoDanKirimAbsen() {
-      const pesan = document.getElementById('pesan-presensi');
-      const btn = document.getElementById('btn-kirim-selfie');
-      const video = document.getElementById('video-selfie');
-      const kanvas = document.getElementById('kanvas-selfie');
-
-      kanvas.width = video.videoWidth || 400;
-      kanvas.height = video.videoHeight || 400;
-      const ctx = kanvas.getContext('2d');
-      ctx.translate(kanvas.width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0, kanvas.width, kanvas.height);
-
-      const fotoBase64 = kanvas.toDataURL('image/jpeg', 0.7);
-      tutupKamera();
-      document.getElementById('wadah-kamera').classList.add('hidden');
-
-      btn.disabled = true;
-      pesan.style.color = '#2563eb';
-      pesan.innerText = '📡 Mengunci titik GPS & mengunggah foto selfie...';
-
-      navigator.geolocation.getCurrentPosition(
-        async function(pos) {
-          const res = await panggilAPI('kirimPresensiLengkap', {
-            nama: localStorage.getItem('sesi_rumah_kartini'),
-            jabatan: localStorage.getItem('role_rumah_kartini') || 'Guru',
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            verifikasi: statusVerifikasiSidikJari,
-            fotoBase64: fotoBase64
-          });
-          btn.disabled = false;
-          if (res.status === 'success') {
-            pesan.style.color = '#059669'; pesan.innerText = '✅ ' + res.message;
-            bukaHalamanPresensi();
-          } else {
-            pesan.style.color = '#dc2626'; pesan.innerText = '❌ ' + res.message;
-          }
-        },
-        function() {
-          btn.disabled = false;
-          pesan.style.color = '#dc2626'; pesan.innerText = '❌ Gagal membaca lokasi GPS HP! Pastikan GPS aktif.';
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
     }
 
     function simpanLokasiAdminDariHP() {
@@ -954,9 +872,7 @@
               <strong>${idx + 1}. ${h.nama}</strong> (${h.jabatan}) — ${h.tanggal} ${h.jam}<br>
               <span style="font-size:10px; color:#475569;">${h.tempat} | ${h.verifikasi}</span>
             </div>
-            <div>
-              ${h.fotoUrl && h.fotoUrl !== '-' ? `<a href="${h.fotoUrl}" target="_blank" style="font-size:11px; color:#2563eb; font-weight:bold;">📷 Foto</a>` : '-'}
-            </div>
+            <div style="font-size:11px; color:#059669; font-weight:bold;">✅ Hadir</div>
           </div>
         `).join('');
       }
