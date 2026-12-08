@@ -8,6 +8,8 @@
   <meta name="theme-color" content="#1e3a8a">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
+  <!-- Pustaka Generator PDF Otomatis untuk HP & Laptop -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script>
     // =========================================================================
     // PENGATURAN API BACKEND & TAUTAN APLIKASI KKG
@@ -133,10 +135,17 @@
     .karya-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .label-input { font-size: 12px; font-weight: bold; color: #475569; margin: 8px 0 2px 0; display: block; }
 
+    /* Gaya Tabel Laporan Resmi untuk Tampilan & Ekspor PDF */
+    .tabel-laporan { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; background: white; }
+    .tabel-laporan th { background: #1e3a8a; color: white; border: 1px solid #0f172a; padding: 6px 4px; text-align: left; }
+    .tabel-laporan td { border: 1px solid #334155; padding: 5px 4px; vertical-align: top; color: #0f172a; }
+    .tabel-laporan tr:nth-child(even) td { background: #f8fafc; }
+
     @media print {
+      body { background: white; padding: 0; max-width: 100%; }
       body * { visibility: hidden; }
       #area-cetak-laporan, #area-cetak-laporan * { visibility: visible; }
-      #area-cetak-laporan { position: absolute; left: 0; top: 0; width: 100%; background: white; color: black; padding: 10px; }
+      #area-cetak-laporan { position: absolute; left: 0; top: 0; width: 100%; background: white; color: black; padding: 12px; border: none !important; }
     }
   </style>
 </head>
@@ -214,7 +223,7 @@
       <div class="menu-icon">🛡️</div>
       <div>
         <div class="menu-title">Panel Kontrol Super Admin</div>
-        <div class="menu-desc">Atur lokasi KKG, cetak laporan & kelola akun</div>
+        <div class="menu-desc">Atur lokasi KKG, simpan PDF laporan & kelola akun</div>
       </div>
     </div>
 
@@ -432,29 +441,72 @@
         </button>
       </div>
 
-      <button style="background:#0f172a; margin-bottom:14px;" onclick="window.print()">
-        🖨️ Cetak / Simpan PDF Daftar Hadir KKG
-      </button>
-
-      <div id="area-cetak-laporan" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:14px;">
-        <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:10px;">
-          <strong style="font-size:14px;">DAFTAR HADIR KEGIATAN KKG R.A. KARTINI</strong><br>
-          <span style="font-size:11px;">SEKBIN 1 KECAMATAN BUMIAYU</span><br>
-          <span id="cetak-sub-info" style="font-size:11px; color:#475569;"></span>
+      <!-- FILTER & TOMBOL SIMPAN PDF DAFTAR HADIR -->
+      <div style="background:#eff6ff; border:1px solid #93c5fd; padding:12px; border-radius:10px; margin-bottom:14px;">
+        <h4 style="margin:0 0 6px 0; font-size:13px; color:#1e3a8a;">📄 Cetak & Unduh Laporan PDF</h4>
+        <select id="filter-tanggal-hadir" onchange="renderTabelLaporanHadir()" style="margin-bottom:8px; font-size:13px;">
+          <option value="HARI_INI">Tampilkan: Kehadiran Hari Ini</option>
+          <option value="SEMUA">Tampilkan: Semua Riwayat Kehadiran</option>
+        </select>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-download-pdf" style="background:#dc2626; flex:2; font-size:13px;" onclick="unduhLaporanPDF('area-cetak-laporan', 'Daftar_Hadir_KKG_Kartini')">
+            💾 Simpan PDF Daftar Hadir
+          </button>
+          <button style="background:#0f172a; flex:1; font-size:13px;" onclick="window.print()">
+            🖨️ Print
+          </button>
         </div>
-        <div id="rekap-hadir-admin"></div>
       </div>
 
-      <h4 style="margin: 12px 0 6px 0; font-size:13px;">👥 Daftar Pengguna (Guru / Kepsek / Pengawas):</h4>
-      <div id="daftar-guru-admin" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+      <!-- DOKUMEN SIAP CETAK / PDF -->
+      <div id="area-cetak-laporan" style="background:white; padding:14px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:16px;">
+        <div style="text-align:center; border-bottom:3px double #0f172a; padding-bottom:8px; margin-bottom:10px;">
+          <div style="font-size:11px; font-weight:bold; color:#334155;">KELOMPOK KERJA GURU (KKG) R.A. KARTINI</div>
+          <strong style="font-size:14px; color:#0f172a;">DAFTAR HADIR PESERTA KEGIATAN</strong><br>
+          <span style="font-size:11px; color:#334155;">SEKBIN 1 KECAMATAN BUMIAYU • KABUPATEN BREBES</span><br>
+          <div id="cetak-sub-info" style="font-size:10px; color:#475569; margin-top:4px;"></div>
+        </div>
+        <div id="rekap-hadir-admin"></div>
+        <div id="ttd-cetak-laporan" style="margin-top:18px; display:flex; justify-content:flex-end; font-size:11px; color:#0f172a;">
+          <div style="text-align:center; width:190px;">
+            <div>Bumiayu, <span id="cetak-tanggal-ttd"></span></div>
+            <div>Pengurus / Admin KKG,</div>
+            <div style="height:42px;"></div>
+            <strong style="text-decoration:underline;">M. Didi Amrulloh, S.Pd.</strong><br>
+            <span>NIP. 199201212022211001</span>
+          </div>
+        </div>
+      </div>
 
-      <h4 style="margin: 16px 0 6px 0; font-size:13px;">📊 15 Aktivitas Terbaru:</h4>
-      <div id="daftar-log-admin" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0; max-height:200px; overflow-y:auto;"></div>
+      <!-- DAFTAR ANGGOTA & SIMPAN PDF ANGGOTA -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 14px 0 6px 0;">
+        <h4 style="margin:0; font-size:13px;">👥 Daftar Pengguna Terdaftar:</h4>
+        <button class="btn-mini" style="background:#dc2626;" onclick="unduhLaporanPDF('wadah-pdf-anggota', 'Daftar_Anggota_KKG_Kartini')">
+          💾 PDF Anggota
+        </button>
+      </div>
+      <div id="wadah-pdf-anggota" style="background:white; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+        <div id="daftar-guru-admin"></div>
+      </div>
+
+      <!-- LOG AKTIVITAS & SIMPAN PDF LOG -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 16px 0 6px 0;">
+        <h4 style="margin:0; font-size:13px;">📊 15 Aktivitas Terbaru:</h4>
+        <button class="btn-mini" style="background:#dc2626;" onclick="unduhLaporanPDF('wadah-pdf-log', 'Log_Aktivitas_Rumah_Kartini')">
+          💾 PDF Log
+        </button>
+      </div>
+      <div id="wadah-pdf-log" style="background:white; padding:10px; border-radius:8px; border:1px solid #e2e8f0; max-height:220px; overflow-y:auto;">
+        <div id="daftar-log-admin"></div>
+      </div>
     </div>
   </div>
 
   <script>
     let statusVerifikasiSidikJari = '';
+    let dataRekapHadirGlobal = [];
+    let dataLokasiCfgGlobal = {};
+    let tanggalHariIniGlobal = '';
 
     function isSuperAdminUser(nama, role) {
       const n = (nama || '').trim().toLowerCase();
@@ -802,7 +854,7 @@
             pesan.style.color = '#dc2626';
             pesan.innerText = '❌ Gagal membaca lokasi GPS HP! Pastikan GPS aktif.';
           },
-          { enableHighAccuracy: true, timeout: 10000 }
+          { enableHighAccuracy: false, timeout: 25000, maximumAge: 60000 }
         );
       } catch (err) {
         btn.disabled = false;
@@ -811,6 +863,9 @@
       }
     }
 
+    // =========================================================================
+    // LOGIKA PANEL SUPER ADMIN & GENERATOR SAVE PDF
+    // =========================================================================
     function simpanLokasiAdminDariHP() {
       const status = document.getElementById('admin-sesi-status').value;
       const tempat = document.getElementById('admin-sesi-tempat').value.trim();
@@ -840,8 +895,84 @@
           btn.disabled = false; btn.innerText = '📡 Gunakan Titik GPS HP Saya & Simpan';
           alert('Gagal membaca GPS HP! Pastikan GPS aktif.');
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: false, timeout: 25000, maximumAge: 60000 }
       );
+    }
+
+    function renderTabelLaporanHadir() {
+      const modeFilter = document.getElementById('filter-tanggal-hadir').value;
+      const dataTampil = modeFilter === 'HARI_INI'
+        ? dataRekapHadirGlobal.filter(h => h.tanggal === tanggalHariIniGlobal)
+        : dataRekapHadirGlobal;
+
+      const labelPeriode = modeFilter === 'HARI_INI'
+        ? 'Tanggal: ' + tanggalHariIniGlobal
+        : 'Semua Riwayat (Dicetak: ' + tanggalHariIniGlobal + ')';
+
+      document.getElementById('cetak-sub-info').innerText =
+        'Lokasi: ' + (dataLokasiCfgGlobal.tempat || '-') + ' | ' + labelPeriode;
+      document.getElementById('cetak-tanggal-ttd').innerText = tanggalHariIniGlobal;
+
+      const wadahRekap = document.getElementById('rekap-hadir-admin');
+      if (dataTampil.length === 0) {
+        wadahRekap.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:12px;">Belum ada data kehadiran pada periode ini.</div>';
+        return;
+      }
+
+      // Urutkan dari peserta yang hadir paling awal untuk nomor urut 1, 2, 3...
+      const urutAwal = [...dataTampil].reverse();
+
+      wadahRekap.innerHTML = `
+        <table class="tabel-laporan">
+          <thead>
+            <tr>
+              <th style="width:24px; text-align:center;">No</th>
+              <th>Nama Lengkap & Jabatan</th>
+              <th>Lokasi & Waktu</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${urutAwal.map((h, idx) => `
+              <tr>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td><strong>${h.nama}</strong><br><span style="font-size:10px; color:#475569;">${h.jabatan}</span></td>
+                <td>${h.tempat}<br><span style="font-size:10px; color:#475569;">${h.tanggal} • ${h.jam} WIB</span></td>
+                <td style="color:#059669; font-weight:bold;">Hadir<br><span style="font-size:9px; color:#334155; font-weight:normal;">${h.verifikasi}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function unduhLaporanPDF(idElemen, namaDasarFile) {
+      const elemen = document.getElementById(idElemen);
+      if (!elemen) return;
+
+      // Pastikan kontainer log/anggota tidak terpotong scroll saat dirender ke PDF
+      const maxHeightAsli = elemen.style.maxHeight;
+      const overflowAsli = elemen.style.overflowY;
+      elemen.style.maxHeight = 'none';
+      elemen.style.overflowY = 'visible';
+
+      const tglAman = (tanggalHariIniGlobal || 'KKG').replace(/\//g, '-');
+      const opsiPDF = {
+        margin: [10, 10, 10, 10],
+        filename: namaDasarFile + '_' + tglAman + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opsiPDF).from(elemen).save().then(() => {
+        elemen.style.maxHeight = maxHeightAsli;
+        elemen.style.overflowY = overflowAsli;
+      }).catch(() => {
+        elemen.style.maxHeight = maxHeightAsli;
+        elemen.style.overflowY = overflowAsli;
+        window.print();
+      });
     }
 
     async function bukaPanelAdmin() {
@@ -854,38 +985,43 @@
       if (res.status !== 'success') return alert(res.message);
 
       document.getElementById('konten-admin').classList.remove('hidden');
+      dataRekapHadirGlobal = res.rekapHadir || [];
+      dataLokasiCfgGlobal = res.lokasiCfg || {};
+      tanggalHariIniGlobal = res.tanggalHariIni || '';
+
       if (res.lokasiCfg) {
         document.getElementById('admin-sesi-status').value = res.lokasiCfg.status;
         document.getElementById('admin-sesi-tempat').value = res.lokasiCfg.tempat;
         document.getElementById('admin-sesi-radius').value = res.lokasiCfg.radius;
         document.getElementById('admin-koordinat-teks').innerText = res.lokasiCfg.lat + ', ' + res.lokasiCfg.lng;
-        document.getElementById('cetak-sub-info').innerText = 'Lokasi: ' + res.lokasiCfg.tempat + ' | Tanggal Cetak: ' + res.tanggalHariIni;
       }
 
-      const wadahRekap = document.getElementById('rekap-hadir-admin');
-      if (res.rekapHadir.length === 0) {
-        wadahRekap.innerHTML = '<div style="font-size:12px; color:#64748b;">Belum ada data kehadiran.</div>';
-      } else {
-        wadahRekap.innerHTML = res.rekapHadir.map((h, idx) => `
-          <div class="list-item">
-            <div>
-              <strong>${idx + 1}. ${h.nama}</strong> (${h.jabatan}) — ${h.tanggal} ${h.jam}<br>
-              <span style="font-size:10px; color:#475569;">${h.tempat} | ${h.verifikasi}</span>
-            </div>
-            <div style="font-size:11px; color:#059669; font-weight:bold;">✅ Hadir</div>
-          </div>
-        `).join('');
-      }
+      renderTabelLaporanHadir();
 
-      document.getElementById('daftar-guru-admin').innerHTML = res.guru.map(g => `
-        <div class="list-item">
-          <div>
-            <strong>${g.nama}</strong><br>
-            <span style="font-size:10px; color:#0284c7; font-weight:bold;">${g.role}</span> • <span style="font-size:10px; color:#64748b;">${g.instansi}</span>
-          </div>
-          ${g.role !== 'Super Admin' ? `<button class="btn-mini" style="background:#0284c7;" onclick="adminResetPass('${g.nama}')">Reset Pass</button>` : ''}
-        </div>
-      `).join('');
+      document.getElementById('daftar-guru-admin').innerHTML = `
+        <table class="tabel-laporan">
+          <thead>
+            <tr>
+              <th style="width:24px; text-align:center;">No</th>
+              <th>Nama & Instansi</th>
+              <th>Jabatan</th>
+              <th style="width:65px; text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${res.guru.map((g, i) => `
+              <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td><strong>${g.nama}</strong><br><span style="font-size:10px; color:#475569;">${g.instansi}</span></td>
+                <td style="font-size:10px; color:#0284c7; font-weight:bold;">${g.role}</td>
+                <td style="text-align:center;">
+                  ${g.role !== 'Super Admin' ? `<button class="btn-mini" style="background:#0284c7;" onclick="adminResetPass('${g.nama}')">Reset</button>` : '-'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
 
       document.getElementById('daftar-log-admin').innerHTML = res.log.map(l => `
         <div class="list-item" style="display:block;">
