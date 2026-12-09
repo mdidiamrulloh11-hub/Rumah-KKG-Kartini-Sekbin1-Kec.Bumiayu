@@ -77,7 +77,10 @@
     }
     .hero-title { font-size: 19px; font-weight: 800; margin: 0; }
     .hero-sub { font-size: 11px; color: #e0f2fe; margin-top: 4px; }
-    input, select, button { width: 100%; padding: 12px; margin: 7px 0; box-sizing: border-box; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: #e2e8f0; color: #334155; }
+    .tab-btn.active { background: #1e3a8a; color: white; }
+    input, select, textarea, button { width: 100%; padding: 11px; margin: 6px 0; box-sizing: border-box; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; font-family: inherit; }
     button { background: #2563eb; color: white; border: none; font-weight: bold; cursor: pointer; }
     button:disabled { background: #94a3b8; }
     .hidden { display: none !important; }
@@ -85,41 +88,110 @@
     .card-info { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
     .list-item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
     .btn-kembali { background: #64748b; margin-top: 16px; margin-bottom: 0; padding: 10px; font-size: 13px; }
-    .menu-card {
-      display: flex; align-items: center; gap: 12px;
-      background: #ecfdf5; border: 1px solid #6ee7b7;
-      padding: 14px; border-radius: 12px; margin: 10px 0; cursor: pointer;
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .menu-item {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.15s;
     }
+    .menu-item:hover { background: #eff6ff; border-color: #2563eb; }
+    .menu-item.featured { grid-column: span 2; background: #ecfdf5; border-color: #6ee7b7; }
+    .badge-role { display: inline-block; background: #dbeafe; color: #1e3a8a; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 999px; margin-top: 4px; }
   </style>
 </head>
 <body>
 
-  <!-- HALAMAN PORTAL RINGKAS -->
-  <div id="halaman-portal" class="box">
+  <!-- HALAMAN MASUK & DAFTAR -->
+  <div id="halaman-auth" class="box">
+    <div class="hero-banner">
+      <h1 class="hero-title">RUMAH KARTINI</h1>
+      <div class="hero-sub">KKG R.A. Kartini Sekbin 1 • Kec. Bumiayu</div>
+    </div>
+
+    <div class="tabs">
+      <button id="tab-login" type="button" class="tab-btn active" onclick="gantiTabAuth('login')">Masuk</button>
+      <button id="tab-daftar" type="button" class="tab-btn" onclick="gantiTabAuth('daftar')">Daftar Akun</button>
+    </div>
+
+    <div id="form-login">
+      <input type="text" id="login-nama" placeholder="Nama Lengkap (Sesuai Pendaftaran)">
+      <input type="password" id="login-pass" placeholder="Password Pribadi Anda">
+      <button id="btn-login" type="button" onclick="prosesLoginUI()">Masuk Aplikasi</button>
+    </div>
+
+    <div id="form-daftar" class="hidden">
+      <input type="text" id="daftar-nama" placeholder="Nama Lengkap">
+      <input type="text" id="daftar-nip" placeholder="NIP (Opsional, isi '-' jika belum ada)">
+      <input type="text" id="daftar-instansi" placeholder="Asal Sekolah / Instansi">
+      <select id="daftar-jabatan">
+        <option value="Guru">Guru</option>
+        <option value="Kepala Sekolah">Kepala Sekolah</option>
+        <option value="Pengawas">Pengawas</option>
+      </select>
+      <input type="password" id="daftar-pass" placeholder="Buat Password Pribadi (min. 4 karakter)">
+      <input type="text" id="daftar-kode" placeholder="Kode Akses (Contoh: Kartini Bumiayu)">
+      <button id="btn-daftar" type="button" onclick="prosesDaftarUI()">Daftar &amp; Masuk</button>
+    </div>
+
+    <div id="pesan-auth" class="info"></div>
+  </div>
+
+  <!-- HALAMAN MENU UTAMA -->
+  <div id="halaman-utama" class="box hidden">
     <div class="hero-banner">
       <h1 class="hero-title">RUMAH KARTINI</h1>
       <div class="hero-sub">KKG R.A. Kartini Sekbin 1 • Kec. Bumiayu</div>
     </div>
 
     <div class="card-info">
-      <label style="font-size:11px; font-weight:bold; color:#475569;">Nama Peserta:</label>
-      <input type="text" id="input-nama-peserta" placeholder="Masukkan Nama Lengkap Anda">
-      <label style="font-size:11px; font-weight:bold; color:#475569;">Jabatan:</label>
-      <select id="input-jabatan-peserta">
-        <option value="Guru">Guru</option>
-        <option value="Kepala Sekolah">Kepala Sekolah</option>
-        <option value="Pengawas">Pengawas</option>
-        <option value="Super Admin">Super Admin</option>
-      </select>
+      <div style="font-size:15px; font-weight:bold;" id="profil-nama">-</div>
+      <div style="font-size:12px; color:#475569;" id="profil-instansi">-</div>
+      <span class="badge-role" id="profil-role">Guru</span>
     </div>
 
-    <div class="menu-card" onclick="bukaHalamanPresensi()">
-      <div style="font-size:26px;">📸</div>
-      <div>
-        <div style="font-weight:bold; font-size:15px; color:#065f46;">Presensi Kehadiran KKG</div>
-        <div style="font-size:12px; color:#475569;">Foto Selfie Kamera Depan &amp; Lokasi GPS</div>
+    <div class="menu-grid">
+      <div class="menu-item featured" onclick="bukaHalamanPresensi()">
+        <div style="font-size:24px;">📸</div>
+        <div style="font-weight:bold; font-size:14px; color:#065f46; margin-top:4px;">Presensi Kehadiran KKG</div>
+        <div style="font-size:11px; color:#475569;">Foto Selfie Kamera Depan &amp; Lokasi GPS</div>
+      </div>
+
+      <div class="menu-item" onclick="bukaMenuInfo('Lonceng Info & Undangan', 'Pantau undangan kegiatan, edaran, dan pengumuman resmi KKG R.A. Kartini.')">
+        <div style="font-size:20px;">🔔</div>
+        <div style="font-weight:bold; font-size:12px; margin-top:4px;">Lonceng Info</div>
+      </div>
+
+      <div class="menu-item" onclick="bukaMenuInfo('Lentera Kartini', 'Ruang inspirasi, praktik baik, dan kabar kegiatan anggota KKG.')">
+        <div style="font-size:20px;">💡</div>
+        <div style="font-weight:bold; font-size:12px; margin-top:4px;">Lentera Kartini</div>
+      </div>
+
+      <div class="menu-item" onclick="bukaMenuInfo('Sertifikat Kegiatan KKG', 'Informasi dan arsip sertifikat kegiatan KKG R.A. Kartini.')">
+        <div style="font-size:20px;">🏅</div>
+        <div style="font-weight:bold; font-size:12px; margin-top:4px;">Sertifikat KKG</div>
+      </div>
+
+      <div class="menu-item" onclick="bukaMenuInfo('Kumpulan Karya KKG', 'Dokumentasi modul ajar, media pembelajaran, dan karya guru KKG.')">
+        <div style="font-size:20px;">📚</div>
+        <div style="font-weight:bold; font-size:12px; margin-top:4px;">Kumpulan Karya</div>
+      </div>
+
+      <div class="menu-item" onclick="bukaMenuInfo('Laporan Keuangan KKG', 'Rekapitulasi kas debet, kredit, dan saldo kegiatan KKG.')">
+        <div style="font-size:20px;">💰</div>
+        <div style="font-weight:bold; font-size:12px; margin-top:4px;">Keuangan KKG</div>
+      </div>
+
+      <div class="menu-item" onclick="bukaMenuInfo('Laporan Kegiatan 2026', 'Arsip laporan kegiatan bulanan dan dokumen tahun 2026.')">
+        <div style="font-size:20px;">📅</div>
+        <div style="font-weight:bold; font-size:12px; margin-top:4px;">Kegiatan 2026</div>
+      </div>
+
+      <div class="menu-item featured" onclick="bukaMenuInfo('Laporan Tabungan KKG', 'Catatan setoran tabungan rutin anggota KKG R.A. Kartini.')">
+        <div style="font-size:20px;">🏦</div>
+        <div style="font-weight:bold; font-size:12px; margin-top:4px;">Laporan Tabungan KKG</div>
       </div>
     </div>
+
+    <button type="button" style="background:#dc2626; margin-top:16px;" onclick="keluarAkun()">Keluar Akun</button>
   </div>
 
   <!-- SUB-HALAMAN PRESENSI KAMERA SELFIE + GPS -->
@@ -173,7 +245,14 @@
       <div id="list-hadir-hari-ini" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0; max-height:220px; overflow-y:auto;"></div>
     </div>
 
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-utama')">← Kembali ke Menu Utama</button>
+  </div>
+
+  <!-- SUB-HALAMAN INFO MENU LAINNYA -->
+  <div id="halaman-menu-info" class="box hidden">
+    <h3 id="judul-menu-info" style="margin-top:0; color:#1e3a8a;">Menu</h3>
+    <div id="isi-menu-info" class="card-info"></div>
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-utama')">← Kembali ke Menu Utama</button>
   </div>
 
   <script>
@@ -182,13 +261,111 @@
     let koordinatPresensiAktif = null;
 
     function ambilDataPeserta() {
-      const inputNama = document.getElementById('input-nama-peserta');
-      const inputJab = document.getElementById('input-jabatan-peserta');
-      const nama = (inputNama && inputNama.value.trim()) || localStorage.getItem('sesi_rumah_kartini') || '';
-      const jabatan = (inputJab && inputJab.value) || localStorage.getItem('role_rumah_kartini') || 'Guru';
-      if (nama) localStorage.setItem('sesi_rumah_kartini', nama);
-      if (jabatan) localStorage.setItem('role_rumah_kartini', jabatan);
-      return { nama, jabatan };
+      const nama = localStorage.getItem('sesi_rumah_kartini') || '';
+      const jabatan = localStorage.getItem('role_rumah_kartini') || 'Guru';
+      const instansi = localStorage.getItem('instansi_rumah_kartini') || '';
+      return { nama, jabatan, instansi };
+    }
+
+    function simpanSesiLokal(data) {
+      if (data.nama) localStorage.setItem('sesi_rumah_kartini', data.nama);
+      if (data.role) localStorage.setItem('role_rumah_kartini', data.role);
+      if (data.instansi) localStorage.setItem('instansi_rumah_kartini', data.instansi);
+      if (data.nip) localStorage.setItem('nip_rumah_kartini', data.nip);
+    }
+
+    function perbaruiProfilMenuUtama() {
+      const p = ambilDataPeserta();
+      document.getElementById('profil-nama').innerText = p.nama || '-';
+      document.getElementById('profil-instansi').innerText = p.instansi || 'KKG R.A. Kartini Sekbin 1';
+      document.getElementById('profil-role').innerText = p.jabatan || 'Guru';
+    }
+
+    function gantiTabAuth(tab) {
+      document.getElementById('pesan-auth').innerText = '';
+      if (tab === 'login') {
+        document.getElementById('tab-login').classList.add('active');
+        document.getElementById('tab-daftar').classList.remove('active');
+        document.getElementById('form-login').classList.remove('hidden');
+        document.getElementById('form-daftar').classList.add('hidden');
+      } else {
+        document.getElementById('tab-daftar').classList.add('active');
+        document.getElementById('tab-login').classList.remove('active');
+        document.getElementById('form-daftar').classList.remove('hidden');
+        document.getElementById('form-login').classList.add('hidden');
+      }
+    }
+
+    async function prosesLoginUI() {
+      const nama = document.getElementById('login-nama').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      const pesan = document.getElementById('pesan-auth');
+      const btn = document.getElementById('btn-login');
+
+      if (!nama || !pass) {
+        pesan.style.color = '#dc2626';
+        pesan.innerText = 'Isi Nama Lengkap dan Password terlebih dahulu.';
+        return;
+      }
+
+      btn.disabled = true;
+      pesan.style.color = '#2563eb';
+      pesan.innerText = 'Memeriksa akun...';
+
+      const res = await panggilAPI('prosesLogin', { nama, pass });
+      btn.disabled = false;
+
+      if (res && res.status === 'success') {
+        simpanSesiLokal(res);
+        perbaruiProfilMenuUtama();
+        pesan.innerText = '';
+        bukaHalaman('halaman-utama');
+      } else {
+        pesan.style.color = '#dc2626';
+        pesan.innerText = (res && res.message) || 'Gagal masuk.';
+      }
+    }
+
+    async function prosesDaftarUI() {
+      const nama = document.getElementById('daftar-nama').value.trim();
+      const nip = document.getElementById('daftar-nip').value.trim();
+      const instansi = document.getElementById('daftar-instansi').value.trim();
+      const jabatan = document.getElementById('daftar-jabatan').value;
+      const pass = document.getElementById('daftar-pass').value.trim();
+      const kode = document.getElementById('daftar-kode').value.trim();
+      const pesan = document.getElementById('pesan-auth');
+      const btn = document.getElementById('btn-daftar');
+
+      btn.disabled = true;
+      pesan.style.color = '#2563eb';
+      pesan.innerText = 'Mendaftarkan akun...';
+
+      const res = await panggilAPI('prosesDaftar', { nama, nip, instansi, jabatan, pass, kode });
+      btn.disabled = false;
+
+      if (res && res.status === 'success') {
+        simpanSesiLokal(res);
+        perbaruiProfilMenuUtama();
+        pesan.innerText = '';
+        bukaHalaman('halaman-utama');
+      } else {
+        pesan.style.color = '#dc2626';
+        pesan.innerText = (res && res.message) || 'Gagal mendaftar.';
+      }
+    }
+
+    function keluarAkun() {
+      localStorage.removeItem('sesi_rumah_kartini');
+      localStorage.removeItem('role_rumah_kartini');
+      localStorage.removeItem('instansi_rumah_kartini');
+      localStorage.removeItem('nip_rumah_kartini');
+      bukaHalaman('halaman-auth');
+    }
+
+    function bukaMenuInfo(judul, deskripsi) {
+      document.getElementById('judul-menu-info').innerText = judul;
+      document.getElementById('isi-menu-info').innerText = deskripsi;
+      bukaHalaman('halaman-menu-info');
     }
 
     function bukaHalaman(idHalaman) {
@@ -199,7 +376,7 @@
       btnUtama.classList.remove('hidden');
       btnUtama.disabled = false;
 
-      ['halaman-portal', 'halaman-presensi'].forEach(id => {
+      ['halaman-auth', 'halaman-utama', 'halaman-presensi', 'halaman-menu-info'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById(idHalaman).classList.remove('hidden');
@@ -309,7 +486,7 @@
 
       if (!peserta.nama) {
         pesan.style.color = '#dc2626';
-        pesan.innerText = '❌ Isi Nama Peserta terlebih dahulu sebelum presensi.';
+        pesan.innerText = '❌ Silakan masuk akun terlebih dahulu.';
         return;
       }
 
@@ -490,9 +667,12 @@
 
     (function init() {
       const namaTersimpan = localStorage.getItem('sesi_rumah_kartini') || '';
-      const roleTersimpan = localStorage.getItem('role_rumah_kartini') || 'Guru';
-      if (namaTersimpan) document.getElementById('input-nama-peserta').value = namaTersimpan;
-      if (roleTersimpan) document.getElementById('input-jabatan-peserta').value = roleTersimpan;
+      if (namaTersimpan) {
+        perbaruiProfilMenuUtama();
+        bukaHalaman('halaman-utama');
+      } else {
+        bukaHalaman('halaman-auth');
+      }
     })();
   </script>
 </body>
