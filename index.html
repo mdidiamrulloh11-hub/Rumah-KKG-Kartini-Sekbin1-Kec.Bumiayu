@@ -1298,6 +1298,31 @@
       }
     }
 
+    function ambilLokasiGPSAman() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject({ code: 0, message: 'Perangkat/browser tidak mendukung GPS.' });
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve(pos),
+          (err1) => {
+            if (err1 && err1.code === 1) {
+              reject(err1);
+              return;
+            }
+            navigator.geolocation.getCurrentPosition(
+              (pos2) => resolve(pos2),
+              (err2) => reject(err2 || err1),
+              { enableHighAccuracy: false, timeout: 25000, maximumAge: 120000 }
+            );
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+        );
+      });
+    }
+
     async function mulaiVerifikasiSidikJari() {
       const pesan = document.getElementById('pesan-presensi');
       const btn = document.getElementById('btn-mulai-fingerprint');
@@ -1309,6 +1334,9 @@
       statusVerifikasiSidikJari = 'GPS Terverifikasi';
 
       try {
+        pesan.innerText = '📡 Mengambil titik lokasi GPS HP Anda...';
+        const pos = await ambilLokasiGPSAman();
+
         if (window.PublicKeyCredential && typeof navigator.credentials !== 'undefined' && navigator.credentials.create) {
           pesan.innerText = '👆 Memeriksa verifikasi sidik jari/kunci layar HP...';
           try {
@@ -1324,7 +1352,7 @@
                 user: { id: userId, name: namaUser, displayName: namaUser },
                 pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
                 authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
-                timeout: 30000
+                timeout: 25000
               }
             });
             statusVerifikasiSidikJari = 'Sidik Jari HP';
@@ -1333,67 +1361,85 @@
           }
         }
 
-        if (!navigator.geolocation) {
-          btn.disabled = false;
+        pesan.innerText = '⏳ Menyimpan data presensi...';
+        const res = await panggilAPI('kirimPresensiLengkap', {
+          nama: namaUser,
+          jabatan: jabatanUser,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          verifikasi: statusVerifikasiSidikJari
+        });
+
+        btn.disabled = false;
+        if (res && res.status === 'success') {
+          pesan.style.color = '#059669';
+          pesan.innerText = '✅ ' + res.message;
+          const infoRes = await panggilAPI('ambilInfoPresensi');
+          if (infoRes && infoRes.status === 'success') {
+            const wadahHadir = document.getElementById('list-hadir-hari-ini');
+            wadahHadir.innerHTML = infoRes.daftarHadir.length === 0
+              ? '<div style="font-size:12px; color:#64748b;">Belum ada peserta yang presensi hari ini.</div>'
+              : infoRes.daftarHadir.map(h => `
+                <div class="list-item">
+                  <div>
+                    <strong>${h.nama}</strong> <span style="font-size:10px; color:#0284c7;">[${h.jabatan}]</span><br>
+                    <span style="font-size:10px; color:#059669;">✅ ${h.verifikasi}</span>
+                  </div>
+                  <div style="text-align:right; font-size:11px;">
+                    ${h.jam} WIB
+                  </div>
+                </div>
+              `).join('');
+          }
+        } else {
           pesan.style.color = '#dc2626';
-          pesan.innerText = '❌ Browser/perangkat tidak mendukung fitur GPS.';
-          return;
+          pesan.innerText = '❌ ' + ((res && res.message) ? res.message : 'Gagal mengirim presensi.');
         }
-
-        pesan.innerText = '📡 Mengambil titik lokasi GPS HP Anda...';
-
-        navigator.geolocation.getCurrentPosition(
-          async function(pos) {
-            pesan.innerText = '⏳ Menyimpan data presensi...';
-            const res = await panggilAPI('kirimPresensiLengkap', {
-              nama: namaUser,
-              jabatan: jabatanUser,
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              verifikasi: statusVerifikasiSidikJari
-            });
-
-            btn.disabled = false;
-            if (res && res.status === 'success') {
-              pesan.style.color = '#059669';
-              pesan.innerText = '✅ ' + res.message;
-              const infoRes = await panggilAPI('ambilInfoPresensi');
-              if (infoRes && infoRes.status === 'success') {
-                const wadahHadir = document.getElementById('list-hadir-hari-ini');
-                wadahHadir.innerHTML = infoRes.daftarHadir.length === 0
-                  ? '<div style="font-size:12px; color:#64748b;">Belum ada peserta yang presensi hari ini.</div>'
-                  : infoRes.daftarHadir.map(h => `
-                    <div class="list-item">
-                      <div>
-                        <strong>${h.nama}</strong> <span style="font-size:10px; color:#0284c7;">[${h.jabatan}]</span><br>
-                        <span style="font-size:10px; color:#059669;">✅ ${h.verifikasi}</span>
-                      </div>
-                      <div style="text-align:right; font-size:11px;">
-                        ${h.jam} WIB
-                      </div>
-                    </div>
-                  `).join('');
-              }
-            } else {
-              pesan.style.color = '#dc2626';
-              pesan.innerText = '❌ ' + ((res && res.message) ? res.message : 'Gagal mengirim presensi.');
-            }
-          },
-          function(geoErr) {
-            btn.disabled = false;
-            pesan.style.color = '#dc2626';
-            if (geoErr && geoErr.code === 1) {
-              pesan.innerText = '❌ Izin lokasi GPS ditolak. Aktifkan izin lokasi untuk situs ini di browser HP.';
-            } else {
-              pesan.innerText = '❌ Gagal membaca lokasi GPS HP. Pastikan GPS aktif lalu coba lagi.';
-            }
-          },
-          { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 }
-        );
       } catch (err) {
         btn.disabled = false;
         pesan.style.color = '#dc2626';
-        pesan.innerText = '❌ Terjadi kendala saat memproses presensi.';
+        if (err && err.code === 1) {
+          pesan.innerText = '❌ Izin lokasi GPS diblokir di browser. Buka ikon kunci/gembok atau Setelan situs di browser HP lalu izinkan Lokasi.';
+        } else {
+          pesan.innerText = '❌ Gagal membaca lokasi GPS HP (' + ((err && err.message) ? err.message : 'periksa GPS & koneksi') + ').';
+        }
+      }
+    }
+
+    async function simpanLokasiAdminDariHP() {
+      const status = document.getElementById('admin-sesi-status').value;
+      const tempat = document.getElementById('admin-sesi-tempat').value.trim();
+      const radius = document.getElementById('admin-sesi-radius').value || 100;
+      const btn = document.getElementById('btn-ambil-gps-admin');
+
+      if (!tempat) return alert('Isi nama tempat KKG terlebih dahulu!');
+      btn.disabled = true;
+      btn.innerText = '📡 Mengambil titik GPS HP Anda...';
+
+      try {
+        const pos = await ambilLokasiGPSAman();
+        const res = await panggilAPI('setelLokasiKKG', {
+          adminNama: localStorage.getItem('sesi_rumah_kartini'),
+          status,
+          tempat,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          radius
+        });
+        btn.disabled = false;
+        btn.innerText = '📡 Gunakan Titik GPS HP Saya & Simpan';
+        alert(res.message);
+        if (res.status === 'success') {
+          document.getElementById('admin-koordinat-teks').innerText = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '📡 Gunakan Titik GPS HP Saya & Simpan';
+        if (err && err.code === 1) {
+          alert('Izin lokasi GPS diblokir di browser! Aktifkan izin Lokasi untuk situs ini di pengaturan browser HP.');
+        } else {
+          alert('Gagal membaca GPS HP! Pastikan Lokasi/GPS HP aktif dan coba lagi.');
+        }
       }
     }
 
@@ -1741,39 +1787,6 @@
         pesan.style.color = '#dc2626';
         pesan.innerText = res.message;
       }
-    }
-
-    function simpanLokasiAdminDariHP() {
-      const status = document.getElementById('admin-sesi-status').value;
-      const tempat = document.getElementById('admin-sesi-tempat').value.trim();
-      const radius = document.getElementById('admin-sesi-radius').value || 100;
-      const btn = document.getElementById('btn-ambil-gps-admin');
-
-      if (!tempat) return alert('Isi nama tempat KKG terlebih dahulu!');
-      btn.disabled = true; btn.innerText = '📡 Mengambil titik GPS HP Anda...';
-
-      navigator.geolocation.getCurrentPosition(
-        async function(pos) {
-          const res = await panggilAPI('setelLokasiKKG', {
-            adminNama: localStorage.getItem('sesi_rumah_kartini'),
-            status,
-            tempat,
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            radius
-          });
-          btn.disabled = false; btn.innerText = '📡 Gunakan Titik GPS HP Saya & Simpan';
-          alert(res.message);
-          if (res.status === 'success') {
-            document.getElementById('admin-koordinat-teks').innerText = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
-          }
-        },
-        function() {
-          btn.disabled = false; btn.innerText = '📡 Gunakan Titik GPS HP Saya & Simpan';
-          alert('Gagal membaca GPS HP! Pastikan GPS aktif.');
-        },
-        { enableHighAccuracy: false, timeout: 25000, maximumAge: 60000 }
-      );
     }
 
     function renderKartuAdminMenu() {
