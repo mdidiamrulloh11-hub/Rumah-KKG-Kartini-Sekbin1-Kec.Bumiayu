@@ -8,15 +8,21 @@
   <meta name="theme-color" content="#1e3a8a">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
+  <!-- Pustaka Generator PDF Otomatis untuk HP & Laptop -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Web Push Pop-up (OneSignal) agar muncul notifikasi saat aplikasi ditutup -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.js" defer></script>
   <script>
+    // =========================================================================
+    // PENGATURAN API BACKEND, PUSH NOTIF & TAUTAN APLIKASI KKG
+    // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbwDsQk8ZxdA71mGDrqx0Auso5iQrf1qpDE9MhDBJV3HwiWBD_Oa36mqhIFCyP5gg8vc7g/exec';
     const ONESIGNAL_APP_ID = 'TEMPEL_ONESIGNAL_APP_ID_DI_SINI';
 
     const LINK_LENTERA_KARTINI = 'https://zonarimba89-boop.github.io/lenterakartini/';
     const LINK_SERTIFIKAT_KKG = 'TEMPEL_LINK_SERTIFIKAT_KKG_DI_SINI';
 
+    // Tautan Social Media KKG R.A. Kartini
     const LINK_YOUTUBE_KKG   = 'TEMPEL_LINK_YOUTUBE_KKG_DI_SINI';
     const LINK_INSTAGRAM_KKG = 'TEMPEL_LINK_INSTAGRAM_KKG_DI_SINI';
     const LINK_FACEBOOK_KKG  = 'TEMPEL_LINK_FACEBOOK_KKG_DI_SINI';
@@ -41,33 +47,17 @@
     }
 
     async function panggilAPI(action, payload = {}) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
       try {
         const response = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, ...payload }),
-          signal: controller.signal
+          body: JSON.stringify({ action, ...payload })
         });
-        clearTimeout(timer);
-        const teks = await response.text();
-        try {
-          return JSON.parse(teks);
-        } catch (parseErr) {
-          return {
-            status: 'error',
-            message: 'Respon server tidak valid. Pastikan Web App Apps Script sudah di-deploy ke "New version" dan akses "Siapa saja".'
-          };
-        }
+        return await response.json();
       } catch (err) {
-        clearTimeout(timer);
-        if (err.name === 'AbortError') {
-          return { status: 'error', message: 'Koneksi ke server terlalu lama (timeout). Coba lagi.' };
-        }
         return {
           status: 'error',
-          message: 'Gagal terhubung ke server (' + (err.message || 'Jaringan') + '). Cek koneksi atau deploy Apps Script.'
+          message: 'Gagal terhubung ke server database. Pastikan koneksi internet aktif dan akses Web App diatur ke "Siapa saja".'
         };
       }
     }
@@ -162,6 +152,7 @@
     .kas-box .kas-label { font-size: 10px; font-weight: 700; color: #475569; }
     .kas-box .kas-nilai { font-size: 12px; font-weight: 800; margin-top: 3px; }
 
+    /* Kartu Kontrol Tiap Menu di Panel Super Admin */
     .admin-menu-grid { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 16px 0; }
     .admin-menu-card {
       background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
@@ -177,6 +168,7 @@
     .admin-menu-assign select { flex: 1; padding: 7px 8px; margin: 0; font-size: 12px; }
     .admin-menu-assign button { width: auto; padding: 7px 11px; margin: 0; font-size: 11px; background: #1e3a8a; }
 
+    /* Gaya Tombol Lonceng & Kartu Notifikasi */
     .btn-lonceng {
       position: relative;
       width: auto;
@@ -216,6 +208,7 @@
       border-left-color: #dc2626;
     }
 
+    /* Gaya Tanda Tangan & Stempel Menempel Otomatis */
     .blok-ttd-wrapper {
       position: relative;
       height: 64px;
@@ -340,6 +333,7 @@
       </div>
     </div>
 
+    <!-- MENU KHUSUS SUPER ADMIN -->
     <div id="menu-super-admin" class="menu-card admin-card hidden" onclick="bukaPanelAdmin()">
       <div class="menu-icon">🛡️</div>
       <div>
@@ -350,6 +344,7 @@
 
     <p style="font-size:13px; color:#475569; margin: 16px 0 8px 0; font-weight: bold;">Pilih Layanan Aplikasi:</p>
 
+    <!-- 1. PRESENSI KEHADIRAN KKG -->
     <div class="menu-card hadir-card" onclick="bukaHalamanPresensi()">
       <div class="menu-icon">👆</div>
       <div>
@@ -358,6 +353,7 @@
       </div>
     </div>
 
+    <!-- 2. LENTERA KARTINI -->
     <div class="menu-card" onclick="bukaAplikasiTertaut('Lentera Kartini', LINK_LENTERA_KARTINI, 'lentera')">
       <div class="menu-icon">💡</div>
       <div>
@@ -366,6 +362,7 @@
       </div>
     </div>
 
+    <!-- 3. SERTIFIKAT KEGIATAN KKG -->
     <div class="menu-card sertifikat-card" onclick="bukaAplikasiTertaut('Sertifikat Kegiatan KKG', LINK_SERTIFIKAT_KKG, 'sertifikat')">
       <div class="menu-icon">🏅</div>
       <div>
@@ -374,6 +371,7 @@
       </div>
     </div>
 
+    <!-- 4. KUMPULAN KARYA KKG R.A. KARTINI -->
     <div class="menu-card karya-card" onclick="bukaHalamanKarya()">
       <div class="menu-icon">📚</div>
       <div>
@@ -382,6 +380,7 @@
       </div>
     </div>
 
+    <!-- 5. SOCIAL MEDIA KKG R.A. KARTINI -->
     <div class="menu-card sosmed-card" onclick="bukaHalaman('halaman-sosmed')">
       <div class="menu-icon">📱</div>
       <div>
@@ -390,6 +389,7 @@
       </div>
     </div>
 
+    <!-- 6. LAPORAN KEUANGAN KKG -->
     <div class="menu-card keuangan-card" onclick="bukaHalamanKeuangan()">
       <div class="menu-icon">💰</div>
       <div>
@@ -398,6 +398,7 @@
       </div>
     </div>
 
+    <!-- 7. LAPORAN KEGIATAN FOLDER TAHUN 2026 -->
     <div class="menu-card bulanan-card" onclick="bukaHalamanKegiatan2026()">
       <div class="menu-icon">📅</div>
       <div>
@@ -406,6 +407,7 @@
       </div>
     </div>
 
+    <!-- 8. LAPORAN TABUNGAN KKG BULANAN -->
     <div class="menu-card tabungan-card" onclick="bukaHalamanTabungan()">
       <div class="menu-icon">🏦</div>
       <div>
@@ -567,12 +569,14 @@
     <div id="loading-admin" style="font-size:13px; color:#2563eb; text-align:center;">Memuat data pemantauan...</div>
 
     <div id="konten-admin" class="hidden">
+      <!-- KARTU PENGATURAN ADMIN & AKSES CEPAT TIAP MENU -->
       <div style="background:#fefce8; border:1px solid #facc15; padding:12px; border-radius:12px; margin-bottom:14px;">
         <h4 style="margin:0 0 4px 0; font-size:13px; color:#854d0e;">🎛️ Kontrol Menu & Penunjukan Admin Per Menu</h4>
         <div style="font-size:11px; color:#713f12; margin-bottom:8px;">Pilih penanggung jawab admin untuk tiap menu dan masuk ke menu mana saja kapan saja.</div>
         <div id="daftar-kartu-admin-menu" class="admin-menu-grid"></div>
       </div>
 
+      <!-- KIRIM UNDANGAN / INFORMASI KE MENU LONCENG -->
       <div id="panel-kirim-lonceng-admin" style="background:#f0fdf4; border:1px solid #86efac; padding:12px; border-radius:10px; margin-bottom:14px;">
         <h4 style="margin:0 0 8px 0; font-size:13px; color:#166534;">🔔 Kirim Undangan / Informasi (Muncul di Lonceng)</h4>
         <select id="notif-kategori">
@@ -588,6 +592,7 @@
         <div id="pesan-notif-admin" class="info"></div>
       </div>
 
+      <!-- FILTER & TOMBOL SIMPAN PDF DAFTAR HADIR -->
       <div style="background:#eff6ff; border:1px solid #93c5fd; padding:12px; border-radius:10px; margin-bottom:14px;">
         <h4 style="margin:0 0 6px 0; font-size:13px; color:#1e3a8a;">📄 Cetak & Unduh Laporan PDF</h4>
         <select id="filter-tanggal-hadir" onchange="renderTabelLaporanHadir()" style="margin-bottom:8px; font-size:13px;">
@@ -604,6 +609,7 @@
         </div>
       </div>
 
+      <!-- DOKUMEN SIAP CETAK / PDF -->
       <div id="area-cetak-laporan" style="background:white; padding:14px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:16px;">
         <div style="text-align:center; border-bottom:3px double #0f172a; padding-bottom:8px; margin-bottom:10px;">
           <div style="font-size:11px; font-weight:bold; color:#334155;">KELOMPOK KERJA GURU (KKG) R.A. KARTINI</div>
@@ -626,6 +632,7 @@
         </div>
       </div>
 
+      <!-- DAFTAR ANGGOTA & SIMPAN PDF ANGGOTA -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin: 14px 0 6px 0;">
         <h4 style="margin:0; font-size:13px;">👥 Daftar Pengguna Terdaftar:</h4>
         <button class="btn-mini" style="background:#dc2626;" onclick="unduhLaporanPDF('wadah-pdf-anggota', 'Daftar_Anggota_KKG_Kartini')">
@@ -636,6 +643,7 @@
         <div id="daftar-guru-admin"></div>
       </div>
 
+      <!-- LOG AKTIVITAS & SIMPAN PDF LOG -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin: 16px 0 6px 0;">
         <h4 style="margin:0; font-size:13px;">📊 15 Aktivitas Terbaru:</h4>
         <button class="btn-mini" style="background:#dc2626;" onclick="unduhLaporanPDF('wadah-pdf-log', 'Log_Aktivitas_Rumah_Kartini')">
@@ -656,7 +664,7 @@
     <div id="daftar-notif-wadah"></div>
   </div>
 
-  <!-- 9. SUB-HALAMAN: LAPORAN KEUANGAN KKG -->
+  <!-- 9. SUB-HALAMAN: LAPORAN KEUANGAN KKG (DEBET, KREDIT & SISA KAS BULANAN) -->
   <div id="halaman-keuangan" class="box hidden">
     <button class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#15803d;">💰 Laporan Keuangan KKG</h3>
@@ -679,6 +687,7 @@
         </div>
       </div>
 
+      <!-- FORM INPUT / EDIT TRANSAKSI (HANYA ADMIN KEUANGAN & SUPER ADMIN) -->
       <div id="panel-kelola-keuangan" class="hidden" style="background:#f0fdf4; border:1px solid #86efac; padding:12px; border-radius:10px; margin-bottom:14px;">
         <h4 id="judul-form-keuangan" style="margin:0 0 8px 0; font-size:13px; color:#166534;">✏️ Tambah / Edit Transaksi Keuangan</h4>
         <input type="hidden" id="keuangan-id-edit" value="">
@@ -728,6 +737,7 @@
     <div id="loading-kegiatan-2026" style="font-size:13px; color:#2563eb; text-align:center;">Memuat laporan kegiatan 2026...</div>
 
     <div id="konten-kegiatan-2026" class="hidden">
+      <!-- FORM UPLOAD (HANYA ADMIN & SUPER ADMIN) -->
       <div id="panel-upload-kegiatan-2026" class="hidden" style="background:#eff6ff; border:1px solid #93c5fd; padding:12px; border-radius:10px; margin-bottom:14px;">
         <h4 style="margin:0 0 8px 0; font-size:13px; color:#1e3a8a;">⬆️ Upload Laporan Kegiatan (Folder 2026)</h4>
         <select id="keg26-bulan">
@@ -770,6 +780,7 @@
         <strong>Total Seluruh Tabungan KKG:</strong> <span id="total-semua-tabungan" style="font-weight:800; color:#c2410c;">Rp 0</span>
       </div>
 
+      <!-- FORM INPUT TABUNGAN (HANYA ADMIN TABUNGAN & SUPER ADMIN) -->
       <div id="panel-input-tabungan" class="hidden" style="background:#fff7ed; border:1px solid #fdba74; padding:12px; border-radius:10px; margin-bottom:14px;">
         <h4 style="margin:0 0 8px 0; font-size:13px; color:#9a3412;">➕ Input Tabungan Bulanan Guru</h4>
         <label class="label-input">Nama Guru:</label>
@@ -892,19 +903,18 @@
 
     async function klikDaftar() {
       const jabatan = document.getElementById('daftar-jabatan').value;
-      const nama = document.getElementById('daftar-nama').value.trim();
-      const nip = document.getElementById('daftar-nip').value.trim();
-      const instansi = document.getElementById('daftar-instansi').value.trim();
-      const pass = document.getElementById('daftar-pass').value.trim();
-      const kode = document.getElementById('daftar-kode').value.trim();
+      const nama = document.getElementById('daftar-nama').value;
+      const nip = document.getElementById('daftar-nip').value;
+      const instansi = document.getElementById('daftar-instansi').value;
+      const pass = document.getElementById('daftar-pass').value;
+      const kode = document.getElementById('daftar-kode').value;
       const pesan = document.getElementById('pesan-error');
       const btn = document.getElementById('btn-daftar');
 
       pesan.style.color = '#2563eb'; pesan.innerText = 'Mendaftarkan akun...'; btn.disabled = true;
       const hasil = await panggilAPI('prosesDaftar', { nama, pass, jabatan, instansi, kode, nip });
       btn.disabled = false;
-      if (hasil && hasil.status === 'success') {
-        pesan.innerText = '';
+      if (hasil.status === 'success') {
         localStorage.setItem('sesi_rumah_kartini', hasil.nama);
         localStorage.setItem('role_rumah_kartini', hasil.role);
         localStorage.setItem('instansi_rumah_kartini', hasil.instansi);
@@ -912,28 +922,20 @@
         simpanMenuTerkelolaLokal(hasil.menuTerkelola || []);
         masukKePortal(hasil.nama, hasil.role, hasil.instansi, hasil.nip || nip || '-');
       } else {
-        pesan.style.color = '#dc2626';
-        pesan.innerText = (hasil && hasil.message) ? hasil.message : 'Gagal mendaftar.';
+        pesan.style.color = '#dc2626'; pesan.innerText = hasil.message;
       }
     }
 
     async function klikMasuk() {
-      const nama = document.getElementById('login-nama').value.trim();
-      const pass = document.getElementById('login-pass').value.trim();
+      const nama = document.getElementById('login-nama').value;
+      const pass = document.getElementById('login-pass').value;
       const pesan = document.getElementById('pesan-error');
       const btn = document.getElementById('btn-login');
-
-      if (!nama || !pass) {
-        pesan.style.color = '#dc2626';
-        pesan.innerText = 'Nama lengkap dan password wajib diisi!';
-        return;
-      }
 
       pesan.style.color = '#2563eb'; pesan.innerText = 'Memeriksa akun...'; btn.disabled = true;
       const hasil = await panggilAPI('prosesLogin', { nama, pass });
       btn.disabled = false;
-      if (hasil && hasil.status === 'success') {
-        pesan.innerText = '';
+      if (hasil.status === 'success') {
         localStorage.setItem('sesi_rumah_kartini', hasil.nama);
         localStorage.setItem('role_rumah_kartini', hasil.role);
         localStorage.setItem('instansi_rumah_kartini', hasil.instansi);
@@ -941,8 +943,7 @@
         simpanMenuTerkelolaLokal(hasil.menuTerkelola || []);
         masukKePortal(hasil.nama, hasil.role, hasil.instansi, hasil.nip || '-');
       } else {
-        pesan.style.color = '#dc2626';
-        pesan.innerText = (hasil && hasil.message) ? hasil.message : 'Gagal masuk.';
+        pesan.style.color = '#dc2626'; pesan.innerText = hasil.message;
       }
     }
 
@@ -997,6 +998,9 @@
       document.getElementById(idHalaman).classList.remove('hidden');
     }
 
+    // =========================================================================
+    // LOGIKA LONCENG: UNDANGAN, INFORMASI & PENGUMUMAN KKG
+    // =========================================================================
     async function muatBadgeNotifikasi() {
       const nama = localStorage.getItem('sesi_rumah_kartini');
       if (!nama) return;
@@ -1084,6 +1088,9 @@
       }
     }
 
+    // =========================================================================
+    // LOGIKA UBAH NAMA AKUN, NIP, INSTANSI & PASSWORD
+    // =========================================================================
     function bukaHalamanUbahAkun() {
       const namaSekarang = localStorage.getItem('sesi_rumah_kartini') || '';
       const roleSekarang = localStorage.getItem('role_rumah_kartini') || '';
@@ -1174,6 +1181,9 @@
       window.open(url, '_blank');
     }
 
+    // =========================================================================
+    // LOGIKA KUMPULAN KARYA KKG R.A. KARTINI
+    // =========================================================================
     function bukaHalamanKarya() {
       bukaHalaman('halaman-karya');
       gantiTabKarya('lihat');
@@ -1245,6 +1255,9 @@
       }
     }
 
+    // =========================================================================
+    // LOGIKA PRESENSI: SIDIK JARI + GPS
+    // =========================================================================
     async function bukaHalamanPresensi() {
       bukaHalaman('halaman-presensi');
       document.getElementById('loading-presensi').classList.remove('hidden');
@@ -1359,6 +1372,9 @@
       }
     }
 
+    // =========================================================================
+    // LOGIKA LAPORAN KEUANGAN KKG (DEBET, KREDIT & SISA KAS BULANAN)
+    // =========================================================================
     async function bukaHalamanKeuangan() {
       bukaHalaman('halaman-keuangan');
       document.getElementById('loading-keuangan').classList.remove('hidden');
@@ -1494,6 +1510,9 @@
       if (res.status === 'success') bukaHalamanKeuangan();
     }
 
+    // =========================================================================
+    // LOGIKA LAPORAN KEGIATAN BERDASARKAN FOLDER TAHUN 2026
+    // =========================================================================
     async function bukaHalamanKegiatan2026() {
       bukaHalaman('halaman-kegiatan-2026');
       document.getElementById('loading-kegiatan-2026').classList.remove('hidden');
@@ -1604,6 +1623,9 @@
       }
     }
 
+    // =========================================================================
+    // LOGIKA LAPORAN TABUNGAN KKG BULANAN PER NAMA GURU
+    // =========================================================================
     async function bukaHalamanTabungan() {
       bukaHalaman('halaman-tabungan');
       document.getElementById('loading-tabungan').classList.remove('hidden');
@@ -1705,6 +1727,9 @@
       }
     }
 
+    // =========================================================================
+    // LOGIKA PANEL SUPER ADMIN, PENUNJUKAN ADMIN MENU & GENERATOR SAVE PDF
+    // =========================================================================
     function simpanLokasiAdminDariHP() {
       const status = document.getElementById('admin-sesi-status').value;
       const tempat = document.getElementById('admin-sesi-tempat').value.trim();
