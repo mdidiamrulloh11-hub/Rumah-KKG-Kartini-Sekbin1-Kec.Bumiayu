@@ -353,10 +353,10 @@
     <p style="font-size:13px; color:#475569; margin: 16px 0 8px 0; font-weight: bold;">Pilih Layanan Aplikasi:</p>
 
     <div class="menu-card hadir-card" onclick="bukaHalamanPresensi()">
-      <div class="menu-icon">👆</div>
+      <div class="menu-icon">📸</div>
       <div>
         <div class="menu-title">Presensi Kehadiran KKG</div>
-        <div class="menu-desc">Verifikasi Sidik Jari HP & Lokasi GPS</div>
+        <div class="menu-desc">Foto Selfie Kamera Depan & Lokasi GPS</div>
       </div>
     </div>
 
@@ -524,9 +524,9 @@
     <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
-  <!-- 6. SUB-HALAMAN: PRESENSI SIDIK JARI + GPS -->
+  <!-- 6. SUB-HALAMAN: PRESENSI KAMERA SELFIE + GPS -->
   <div id="halaman-presensi" class="box hidden">
-    <h3 style="margin-top:0; color:#047857;">👆 Presensi Kehadiran KKG</h3>
+    <h3 style="margin-top:0; color:#047857;">📸 Presensi Kehadiran KKG</h3>
     <div id="loading-presensi" style="font-size:13px; color:#2563eb; text-align:center;">Memuat info lokasi KKG...</div>
 
     <div id="konten-presensi" class="hidden">
@@ -536,8 +536,21 @@
         <div style="margin-top:4px;"><strong>Radius Maksimal:</strong> <span id="info-sesi-radius"></span> meter</div>
       </div>
 
+      <div id="wadah-kamera-selfie" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:10px; text-align:center;">
+        <video id="video-selfie" autoplay playsinline muted style="width:100%; max-height:260px; border-radius:10px; background:#0f172a; transform:scaleX(-1);"></video>
+        <canvas id="canvas-selfie" class="hidden"></canvas>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button id="btn-jepret-selfie" type="button" style="background:#059669; flex:2; margin:0;" onclick="ambilFotoSelfieDanKirim()">
+            📸 Ambil Foto Selfie & Kirim
+          </button>
+          <button type="button" style="background:#64748b; flex:1; margin:0;" onclick="tutupKameraSelfie()">
+            Batal
+          </button>
+        </div>
+      </div>
+
       <button id="btn-mulai-fingerprint" type="button" style="background:#059669; font-size:14px; padding:14px;" onclick="mulaiVerifikasiSidikJari()">
-        👆 Scan Sidik Jari & Kirim Kehadiran
+        📸 Buka Kamera Selfie & Kirim Kehadiran
       </button>
 
       <div id="pesan-presensi" class="info" style="font-weight:bold;"></div>
@@ -823,9 +836,11 @@
     let daftarGuruGlobal = [];
     let petaAdminMenuGlobal = {};
     let daftarTransaksiKeuanganGlobal = [];
+    let streamKameraSelfie = null;
+    let koordinatPresensiAktif = null;
 
     const KATALOG_MENU = [
-      { key: 'presensi', label: 'Presensi Kehadiran KKG', icon: '👆', desc: 'Atur lokasi GPS, buka/tutup sesi & rekap hadir' },
+      { key: 'presensi', label: 'Presensi Kehadiran KKG', icon: '📸', desc: 'Atur lokasi GPS, buka/tutup sesi & rekap hadir' },
       { key: 'lonceng', label: 'Lonceng Info & Undangan', icon: '🔔', desc: 'Terbitkan undangan kegiatan & pengumuman' },
       { key: 'lentera', label: 'Lentera Kartini', icon: '💡', desc: 'Atur admin & akses aplikasi Lentera Kartini' },
       { key: 'sertifikat', label: 'Sertifikat Kegiatan KKG', icon: '🏅', desc: 'Akses & kelola tautan e-Sertifikat KKG' },
@@ -992,6 +1007,16 @@
     }
 
     function bukaHalaman(idHalaman) {
+      hentikanStreamKamera();
+      koordinatPresensiAktif = null;
+      const wadahKamera = document.getElementById('wadah-kamera-selfie');
+      const btnUtama = document.getElementById('btn-mulai-fingerprint');
+      if (wadahKamera) wadahKamera.classList.add('hidden');
+      if (btnUtama) {
+        btnUtama.classList.remove('hidden');
+        btnUtama.disabled = false;
+      }
+
       [
         'halaman-auth', 'halaman-portal', 'halaman-ubah-akun', 'halaman-sosmed',
         'halaman-karya', 'halaman-presensi', 'halaman-admin', 'halaman-notifikasi',
@@ -1323,86 +1348,152 @@
       });
     }
 
+    function hentikanStreamKamera() {
+      if (streamKameraSelfie) {
+        streamKameraSelfie.getTracks().forEach(track => track.stop());
+        streamKameraSelfie = null;
+      }
+    }
+
+    function tutupKameraSelfie() {
+      hentikanStreamKamera();
+      koordinatPresensiAktif = null;
+      document.getElementById('wadah-kamera-selfie').classList.add('hidden');
+      const btnUtama = document.getElementById('btn-mulai-fingerprint');
+      btnUtama.classList.remove('hidden');
+      btnUtama.disabled = false;
+      document.getElementById('pesan-presensi').innerText = '';
+    }
+
     async function mulaiVerifikasiSidikJari() {
       const pesan = document.getElementById('pesan-presensi');
       const btn = document.getElementById('btn-mulai-fingerprint');
-      const namaUser = localStorage.getItem('sesi_rumah_kartini') || 'Pengguna KKG';
-      const jabatanUser = localStorage.getItem('role_rumah_kartini') || 'Guru';
+      const wadahKamera = document.getElementById('wadah-kamera-selfie');
+      const videoEl = document.getElementById('video-selfie');
 
       btn.disabled = true;
       pesan.style.color = '#2563eb';
-      statusVerifikasiSidikJari = 'GPS Terverifikasi';
+      statusVerifikasiSidikJari = 'Foto Selfie + GPS';
 
       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw { isKamera: true, message: 'Kamera tidak didukung di perangkat/browser ini.' };
+        }
+
         pesan.innerText = '📡 Mengambil titik lokasi GPS HP Anda...';
         const pos = await ambilLokasiGPSAman();
-
-        if (window.PublicKeyCredential && typeof navigator.credentials !== 'undefined' && navigator.credentials.create) {
-          pesan.innerText = '👆 Memeriksa verifikasi sidik jari/kunci layar HP...';
-          try {
-            const challenge = new Uint8Array(32);
-            window.crypto.getRandomValues(challenge);
-            const userId = new Uint8Array(16);
-            window.crypto.getRandomValues(userId);
-
-            await navigator.credentials.create({
-              publicKey: {
-                challenge: challenge,
-                rp: { name: 'Rumah Kartini KKG' },
-                user: { id: userId, name: namaUser, displayName: namaUser },
-                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
-                timeout: 25000
-              }
-            });
-            statusVerifikasiSidikJari = 'Sidik Jari HP';
-          } catch (bioErr) {
-            statusVerifikasiSidikJari = 'Lokasi GPS';
-          }
-        }
-
-        pesan.innerText = '⏳ Menyimpan data presensi...';
-        const res = await panggilAPI('kirimPresensiLengkap', {
-          nama: namaUser,
-          jabatan: jabatanUser,
+        koordinatPresensiAktif = {
           lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          verifikasi: statusVerifikasiSidikJari
+          lng: pos.coords.longitude
+        };
+
+        pesan.innerText = '📷 Membuka kamera depan untuk foto selfie...';
+        hentikanStreamKamera();
+        streamKameraSelfie = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'user' } },
+          audio: false
         });
 
-        btn.disabled = false;
-        if (res && res.status === 'success') {
-          pesan.style.color = '#059669';
-          pesan.innerText = '✅ ' + res.message;
-          const infoRes = await panggilAPI('ambilInfoPresensi');
-          if (infoRes && infoRes.status === 'success') {
-            const wadahHadir = document.getElementById('list-hadir-hari-ini');
-            wadahHadir.innerHTML = infoRes.daftarHadir.length === 0
-              ? '<div style="font-size:12px; color:#64748b;">Belum ada peserta yang presensi hari ini.</div>'
-              : infoRes.daftarHadir.map(h => `
-                <div class="list-item">
-                  <div>
-                    <strong>${h.nama}</strong> <span style="font-size:10px; color:#0284c7;">[${h.jabatan}]</span><br>
-                    <span style="font-size:10px; color:#059669;">✅ ${h.verifikasi}</span>
-                  </div>
-                  <div style="text-align:right; font-size:11px;">
-                    ${h.jam} WIB
-                  </div>
-                </div>
-              `).join('');
-          }
-        } else {
-          pesan.style.color = '#dc2626';
-          pesan.innerText = '❌ ' + ((res && res.message) ? res.message : 'Gagal mengirim presensi.');
-        }
+        videoEl.srcObject = streamKameraSelfie;
+        await videoEl.play();
+
+        wadahKamera.classList.remove('hidden');
+        btn.classList.add('hidden');
+        pesan.style.color = '#047857';
+        pesan.innerText = 'Arahkan wajah ke kamera depan lalu tekan "Ambil Foto Selfie & Kirim".';
       } catch (err) {
+        hentikanStreamKamera();
+        koordinatPresensiAktif = null;
         btn.disabled = false;
         pesan.style.color = '#dc2626';
-        if (err && err.code === 1) {
-          pesan.innerText = '❌ Izin lokasi GPS diblokir di browser. Buka ikon kunci/gembok atau Setelan situs di browser HP lalu izinkan Lokasi.';
+        if (err && err.code === 1 && !err.isKamera) {
+          pesan.innerText = '❌ Izin lokasi GPS diblokir. Aktifkan izin Lokasi pada aplikasi/browser lalu coba lagi.';
+        } else if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+          pesan.innerText = '❌ Izin kamera ditolak. Aktifkan izin Kamera untuk Rumah Kartini lalu coba lagi.';
         } else {
-          pesan.innerText = '❌ Gagal membaca lokasi GPS HP (' + ((err && err.message) ? err.message : 'periksa GPS & koneksi') + ').';
+          pesan.innerText = '❌ Gagal menyiapkan GPS/Kamera (' + ((err && err.message) ? err.message : 'periksa izin & perangkat') + ').';
         }
+      }
+    }
+
+    async function ambilFotoSelfieDanKirim() {
+      const pesan = document.getElementById('pesan-presensi');
+      const btnJepret = document.getElementById('btn-jepret-selfie');
+      const videoEl = document.getElementById('video-selfie');
+      const canvasEl = document.getElementById('canvas-selfie');
+      const namaUser = localStorage.getItem('sesi_rumah_kartini') || 'Pengguna KKG';
+      const jabatanUser = localStorage.getItem('role_rumah_kartini') || 'Guru';
+
+      if (!koordinatPresensiAktif) {
+        pesan.style.color = '#dc2626';
+        pesan.innerText = '❌ Titik lokasi GPS belum tersedia. Silakan ulangi.';
+        return;
+      }
+
+      if (!videoEl.videoWidth || !videoEl.videoHeight) {
+        pesan.style.color = '#dc2626';
+        pesan.innerText = '❌ Pratinjau kamera belum siap. Tunggu sebentar lalu tekan lagi.';
+        return;
+      }
+
+      btnJepret.disabled = true;
+      pesan.style.color = '#2563eb';
+      pesan.innerText = '⏳ Mengambil foto selfie & mengirim presensi...';
+
+      const lebarTarget = 480;
+      const skala = Math.min(1, lebarTarget / videoEl.videoWidth);
+      canvasEl.width = Math.round(videoEl.videoWidth * skala);
+      canvasEl.height = Math.round(videoEl.videoHeight * skala);
+
+      const ctx = canvasEl.getContext('2d');
+      ctx.save();
+      ctx.translate(canvasEl.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+      ctx.restore();
+
+      const fotoBase64 = canvasEl.toDataURL('image/jpeg', 0.72);
+      hentikanStreamKamera();
+
+      const res = await panggilAPI('kirimPresensiLengkap', {
+        nama: namaUser,
+        jabatan: jabatanUser,
+        lat: koordinatPresensiAktif.lat,
+        lng: koordinatPresensiAktif.lng,
+        verifikasi: statusVerifikasiSidikJari || 'Foto Selfie + GPS',
+        fotoSelfie: fotoBase64
+      });
+
+      koordinatPresensiAktif = null;
+      document.getElementById('wadah-kamera-selfie').classList.add('hidden');
+      const btnUtama = document.getElementById('btn-mulai-fingerprint');
+      btnUtama.classList.remove('hidden');
+      btnUtama.disabled = false;
+      btnJepret.disabled = false;
+
+      if (res && res.status === 'success') {
+        pesan.style.color = '#059669';
+        pesan.innerText = '✅ ' + res.message;
+        const infoRes = await panggilAPI('ambilInfoPresensi');
+        if (infoRes && infoRes.status === 'success') {
+          const wadahHadir = document.getElementById('list-hadir-hari-ini');
+          wadahHadir.innerHTML = infoRes.daftarHadir.length === 0
+            ? '<div style="font-size:12px; color:#64748b;">Belum ada peserta yang presensi hari ini.</div>'
+            : infoRes.daftarHadir.map(h => `
+              <div class="list-item">
+                <div>
+                  <strong>${h.nama}</strong> <span style="font-size:10px; color:#0284c7;">[${h.jabatan}]</span><br>
+                  <span style="font-size:10px; color:#059669;">✅ ${h.verifikasi}</span>
+                </div>
+                <div style="text-align:right; font-size:11px;">
+                  ${h.jam} WIB
+                </div>
+              </div>
+            `).join('');
+        }
+      } else {
+        pesan.style.color = '#dc2626';
+        pesan.innerText = '❌ ' + ((res && res.message) ? res.message : 'Gagal mengirim presensi.');
       }
     }
 
@@ -2006,6 +2097,7 @@
     }
 
     function keluar() {
+      hentikanStreamKamera();
       localStorage.removeItem('sesi_rumah_kartini');
       localStorage.removeItem('role_rumah_kartini');
       localStorage.removeItem('instansi_rumah_kartini');
