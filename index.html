@@ -152,7 +152,7 @@
     .badge-role-tag { display: inline-block; font-size: 10px; padding: 3px 8px; border-radius: 5px; font-weight: bold; margin-top: 4px; color: white; }
     .badge-admin-menu { display: inline-block; background: #fef08a; color: #854d0e; border: 1px solid #facc15; font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 700; margin-top: 4px; }
 
-    .btn-kembali { background: #64748b; margin-bottom: 12px; padding: 8px; font-size: 13px; }
+    .btn-kembali { background: #64748b; margin-top: 16px; margin-bottom: 0; padding: 10px; font-size: 13px; }
     .btn-mini { width: auto; padding: 5px 10px; font-size: 11px; margin: 0; }
     .list-item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
     .card-info { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
@@ -424,7 +424,6 @@
 
   <!-- 3. SUB-HALAMAN: UBAH NAMA AKUN, NIP, INSTANSI & PASSWORD -->
   <div id="halaman-ubah-akun" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#0284c7;">✏️ Ubah Nama Akun, NIP & Password</h3>
     <p style="font-size:12px; color:#475569; margin-bottom:10px;">Perbarui nama lengkap beserta gelar, NIP, asal sekolah, atau password pribadi Anda.</p>
 
@@ -448,11 +447,12 @@
 
     <button id="btn-simpan-akun" type="button" onclick="kirimUbahAkun()">💾 Simpan Perubahan Akun</button>
     <div id="pesan-ubah-akun" class="info"></div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 4. SUB-HALAMAN: SOCIAL MEDIA KKG R.A. KARTINI -->
   <div id="halaman-sosmed" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#be185d;">📱 Social Media KKG R.A. Kartini</h3>
     <p style="font-size:12px; color:#475569; margin-bottom:14px;">Ikuti publikasi kegiatan, dokumentasi, dan video pembelajaran resmi KKG R.A. Kartini Sekbin 1 Kecamatan Bumiayu:</p>
 
@@ -487,11 +487,12 @@
         <div class="menu-desc">Video pendek praktik baik & keseruan KKG</div>
       </div>
     </div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 5. SUB-HALAMAN: KUMPULAN KARYA KKG R.A. KARTINI -->
   <div id="halaman-karya" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#5b21b6;">📚 Kumpulan Karya KKG R.A. Kartini</h3>
 
     <div class="tabs">
@@ -519,11 +520,12 @@
       <button id="btn-kirim-karya" type="button" style="background:#7c3aed;" onclick="prosesKirimKarya()">🚀 Terbitkan Karya</button>
       <div id="pesan-karya" class="info"></div>
     </div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 6. SUB-HALAMAN: PRESENSI SIDIK JARI + GPS -->
   <div id="halaman-presensi" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#047857;">👆 Presensi Kehadiran KKG</h3>
     <div id="loading-presensi" style="font-size:13px; color:#2563eb; text-align:center;">Memuat info lokasi KKG...</div>
 
@@ -559,11 +561,12 @@
       <h4 style="margin: 18px 0 6px 0; font-size:13px;">✅ Daftar Hadir Hari Ini:</h4>
       <div id="list-hadir-hari-ini" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0; max-height:220px; overflow-y:auto;"></div>
     </div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 7. SUB-HALAMAN: PANEL SUPER ADMIN -->
   <div id="halaman-admin" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#b45309;">🛡️ Panel Kontrol Super Admin</h3>
     <p style="font-size:12px; color:#475569; margin:-6px 0 12px 0;">Akses penuh semua menu, pengaturan penanggung jawab admin tiap menu, siaran lonceng, dan rekap PDF.</p>
     <div id="loading-admin" style="font-size:13px; color:#2563eb; text-align:center;">Memuat data pemantauan...</div>
@@ -648,19 +651,21 @@
         <div id="daftar-log-admin"></div>
       </div>
     </div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 8. SUB-HALAMAN: LONCENG INFORMASI & UNDANGAN -->
   <div id="halaman-notifikasi" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#1e3a8a;">🔔 Informasi & Undangan KKG</h3>
     <div id="loading-notif" style="font-size:13px; color:#2563eb; text-align:center;">Memuat informasi & undangan...</div>
     <div id="daftar-notif-wadah"></div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 9. SUB-HALAMAN: LAPORAN KEUANGAN KKG -->
   <div id="halaman-keuangan" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#15803d;">💰 Laporan Keuangan KKG</h3>
     <p style="font-size:12px; color:#475569; margin:-6px 0 12px 0;">Rekap debet, kredit setiap bulan & sisa kas. Dapat dilihat Guru, Kepala Sekolah & Pengawas.</p>
     <div id="loading-keuangan" style="font-size:13px; color:#2563eb; text-align:center;">Memuat laporan keuangan...</div>
@@ -720,11 +725,12 @@
       <h4 style="margin:16px 0 6px 0; font-size:13px;">📋 Rincian Transaksi:</h4>
       <div id="daftar-transaksi-keuangan"></div>
     </div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 10. SUB-HALAMAN: LAPORAN KEGIATAN BERDASARKAN FOLDER TAHUN 2026 -->
   <div id="halaman-kegiatan-2026" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#1e3a8a;">📅 Laporan Kegiatan — Folder Tahun 2026</h3>
     <p style="font-size:12px; color:#475569; margin:-6px 0 12px 0;">Arsip laporan kegiatan folder <strong>2026</strong>. Upload oleh Admin/Super Admin • Download untuk semua anggota.</p>
     <div id="loading-kegiatan-2026" style="font-size:13px; color:#2563eb; text-align:center;">Memuat laporan kegiatan 2026...</div>
@@ -758,11 +764,12 @@
       <h4 style="margin:10px 0 6px 0; font-size:13px;">📂 Dokumen Kegiatan Folder 2026 (Semua Anggota):</h4>
       <div id="daftar-kegiatan-2026"></div>
     </div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <!-- 11. SUB-HALAMAN: LAPORAN TABUNGAN KKG BULANAN PER NAMA GURU -->
   <div id="halaman-tabungan" class="box hidden">
-    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
     <h3 style="margin-top:0; color:#c2410c;">🏦 Laporan Tabungan KKG</h3>
     <p style="font-size:12px; color:#475569; margin:-6px 0 12px 0;">Catatan tabungan bulanan berdasarkan nama guru masing-masing.</p>
     <div id="loading-tabungan" style="font-size:13px; color:#2563eb; text-align:center;">Memuat data tabungan KKG...</div>
@@ -804,6 +811,8 @@
       <h4 style="margin:16px 0 6px 0; font-size:13px;">🧾 Riwayat Setoran Bulanan:</h4>
       <div id="daftar-riwayat-tabungan"></div>
     </div>
+
+    <button type="button" class="btn-kembali" onclick="bukaHalaman('halaman-portal')">← Kembali ke Menu Utama</button>
   </div>
 
   <script>
@@ -991,6 +1000,7 @@
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById(idHalaman).classList.remove('hidden');
+      window.scrollTo(0, 0);
     }
 
     async function muatBadgeNotifikasi() {
@@ -1291,65 +1301,99 @@
     async function mulaiVerifikasiSidikJari() {
       const pesan = document.getElementById('pesan-presensi');
       const btn = document.getElementById('btn-mulai-fingerprint');
+      const namaUser = localStorage.getItem('sesi_rumah_kartini') || 'Pengguna KKG';
+      const jabatanUser = localStorage.getItem('role_rumah_kartini') || 'Guru';
+
       btn.disabled = true;
       pesan.style.color = '#2563eb';
-      pesan.innerText = '👆 Silakan tempelkan jari Anda pada sensor sidik jari HP...';
+      statusVerifikasiSidikJari = 'GPS Terverifikasi';
 
       try {
-        if (window.PublicKeyCredential) {
-          const challenge = new Uint8Array(32);
-          window.crypto.getRandomValues(challenge);
-          const userId = new Uint8Array(16);
-          window.crypto.getRandomValues(userId);
+        if (window.PublicKeyCredential && typeof navigator.credentials !== 'undefined' && navigator.credentials.create) {
+          pesan.innerText = '👆 Memeriksa verifikasi sidik jari/kunci layar HP...';
+          try {
+            const challenge = new Uint8Array(32);
+            window.crypto.getRandomValues(challenge);
+            const userId = new Uint8Array(16);
+            window.crypto.getRandomValues(userId);
 
-          await navigator.credentials.create({
-            publicKey: {
-              challenge: challenge,
-              rp: { name: 'Rumah Kartini KKG' },
-              user: { id: userId, name: localStorage.getItem('sesi_rumah_kartini'), displayName: localStorage.getItem('sesi_rumah_kartini') },
-              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-              timeout: 60000
-            }
-          });
-          statusVerifikasiSidikJari = 'Sidik Jari HP';
-        } else {
-          statusVerifikasiSidikJari = 'Perangkat Terverifikasi';
+            await navigator.credentials.create({
+              publicKey: {
+                challenge: challenge,
+                rp: { name: 'Rumah Kartini KKG' },
+                user: { id: userId, name: namaUser, displayName: namaUser },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
+                timeout: 30000
+              }
+            });
+            statusVerifikasiSidikJari = 'Sidik Jari HP';
+          } catch (bioErr) {
+            statusVerifikasiSidikJari = 'Lokasi GPS';
+          }
         }
 
-        pesan.innerText = '📡 Mengunci titik GPS & mengirim kehadiran...';
+        if (!navigator.geolocation) {
+          btn.disabled = false;
+          pesan.style.color = '#dc2626';
+          pesan.innerText = '❌ Browser/perangkat tidak mendukung fitur GPS.';
+          return;
+        }
+
+        pesan.innerText = '📡 Mengambil titik lokasi GPS HP Anda...';
 
         navigator.geolocation.getCurrentPosition(
           async function(pos) {
+            pesan.innerText = '⏳ Menyimpan data presensi...';
             const res = await panggilAPI('kirimPresensiLengkap', {
-              nama: localStorage.getItem('sesi_rumah_kartini'),
-              jabatan: localStorage.getItem('role_rumah_kartini') || 'Guru',
+              nama: namaUser,
+              jabatan: jabatanUser,
               lat: pos.coords.latitude,
               lng: pos.coords.longitude,
               verifikasi: statusVerifikasiSidikJari
             });
 
             btn.disabled = false;
-            if (res.status === 'success') {
+            if (res && res.status === 'success') {
               pesan.style.color = '#059669';
               pesan.innerText = '✅ ' + res.message;
-              bukaHalamanPresensi();
+              const infoRes = await panggilAPI('ambilInfoPresensi');
+              if (infoRes && infoRes.status === 'success') {
+                const wadahHadir = document.getElementById('list-hadir-hari-ini');
+                wadahHadir.innerHTML = infoRes.daftarHadir.length === 0
+                  ? '<div style="font-size:12px; color:#64748b;">Belum ada peserta yang presensi hari ini.</div>'
+                  : infoRes.daftarHadir.map(h => `
+                    <div class="list-item">
+                      <div>
+                        <strong>${h.nama}</strong> <span style="font-size:10px; color:#0284c7;">[${h.jabatan}]</span><br>
+                        <span style="font-size:10px; color:#059669;">✅ ${h.verifikasi}</span>
+                      </div>
+                      <div style="text-align:right; font-size:11px;">
+                        ${h.jam} WIB
+                      </div>
+                    </div>
+                  `).join('');
+              }
             } else {
               pesan.style.color = '#dc2626';
-              pesan.innerText = '❌ ' + res.message;
+              pesan.innerText = '❌ ' + ((res && res.message) ? res.message : 'Gagal mengirim presensi.');
             }
           },
-          function() {
+          function(geoErr) {
             btn.disabled = false;
             pesan.style.color = '#dc2626';
-            pesan.innerText = '❌ Gagal membaca lokasi GPS HP! Pastikan GPS aktif.';
+            if (geoErr && geoErr.code === 1) {
+              pesan.innerText = '❌ Izin lokasi GPS ditolak. Aktifkan izin lokasi untuk situs ini di browser HP.';
+            } else {
+              pesan.innerText = '❌ Gagal membaca lokasi GPS HP. Pastikan GPS aktif lalu coba lagi.';
+            }
           },
-          { enableHighAccuracy: false, timeout: 25000, maximumAge: 60000 }
+          { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 }
         );
       } catch (err) {
         btn.disabled = false;
         pesan.style.color = '#dc2626';
-        pesan.innerText = '❌ Verifikasi sidik jari dibatalkan atau gagal.';
+        pesan.innerText = '❌ Terjadi kendala saat memproses presensi.';
       }
     }
 
